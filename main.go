@@ -3,7 +3,7 @@ package main
 import (
 	"net/http"
 
-	"github.com/Rishu-89/go-rest-api/models"
+	"github.com/Rishu-89/go-backend-rest-api-sql-project/models"
 	"github.com/gin-gonic/gin"
 )
 
