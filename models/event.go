@@ -94,3 +94,4 @@ func (e Event) Delete()(error){
 	_,err=stmt.Exec(e.ID)
 	return err
 }	
+
