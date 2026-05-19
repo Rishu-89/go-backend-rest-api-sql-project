@@ -1,6 +1,11 @@
 package models
 
-import "github.com/Rishu-89/go-backend-rest-api-sql-project/db"
+import (
+	"errors"
+
+	"github.com/Rishu-89/go-backend-rest-api-sql-project/db"
+	"github.com/Rishu-89/go-backend-rest-api-sql-project/utils"
+)
 
 type User struct {
 	ID       int64
@@ -14,12 +19,42 @@ func (u User) Save()(error){
 	if err!=nil{
 		return err
 	}
+	
 	defer stmt.Close()
-	result,err:=stmt.Exec(u.Email,u.Password)
+	hashPassword,err:=utils.HashPassword(u.Password)
+	
+	if err!=nil{
+		return err
+	}
+	
+	result,err:=stmt.Exec(u.Email,hashPassword)
 	if err!=nil{
 		return err
 	}
 	userId,err:=result.LastInsertId()
 	u.ID=userId
 	return err
+}
+
+
+func (u *User) ValidateCredentials()error{
+	query:=`
+		SELECT  ID , Password FROM users WHERE email=?
+	`
+	row:=db.DB.QueryRow(query,u.Email)
+
+	var retrivedPassword string
+	err:=row.Scan(&u.ID,&retrivedPassword)
+	if err!=nil{
+		return errors.New("Credintials Invalid")
+	}
+
+	passwordIsValid:=utils.ComparePassword(u.Password,retrivedPassword)
+
+	if !passwordIsValid{
+		return errors.New("Credintials Invalid")
+	}
+
+	return nil
+
 }

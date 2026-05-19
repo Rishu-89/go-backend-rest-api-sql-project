@@ -1,5 +1,6 @@
 PUT http://localhost:8080/events/1
 Content-Type: application/json
+authorization:eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6InRlc3QxQGV4YW1wbGUuY29tIiwiZXhwIjoxNzc5MjI2NzE0LCJ1c2VyX2lkIjoxfQ.Y78f2dxkOmKavvagVEO2b97zcW0NmK_TDFe73v7jXGA
 
 {
     "name":"update Test event",

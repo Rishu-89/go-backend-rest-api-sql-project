@@ -1,7 +1,9 @@
 POST http://localhost:8080/signup
 Content-Type: application/json
 
-{
-    "email":"test@example.com",
-    "password":"test"
+
+
+{ 
+    "email":"test1@example.com",
+    "password":"test1"
 }

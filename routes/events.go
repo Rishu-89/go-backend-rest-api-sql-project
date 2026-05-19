@@ -32,6 +32,8 @@ func getEvent(context *gin.Context){
 
 
 func createEvent(context *gin.Context){
+	
+
 	var event models.Event
 	err:=context.ShouldBindJSON(&event)
 
@@ -42,8 +44,9 @@ func createEvent(context *gin.Context){
 		return
 	}
 
-	event.ID=1
-	event.UserId=1
+
+	uId:=context.GetInt64("uId")
+	event.UserId=uId
 
 	err=event.Save()
 	if err!=nil{
@@ -59,19 +62,24 @@ func createEvent(context *gin.Context){
 
 
 
-
-
 func updateEvent(context *gin.Context){
 	eventId,err:=strconv.ParseInt(context.Param("id"),10,64)
 	if err!=nil{
 		context.JSON(http.StatusInternalServerError,gin.H{"message":"could not fetch events. Try again later"})
 		return
 	}
-	_,err=models.GetEventByID(eventId)
+	event,err:=models.GetEventByID(eventId)
 	if err!=nil{
 		context.JSON(http.StatusInternalServerError,gin.H{"message":"could not fetch event."})
 		return 
 	}
+	uId:=context.GetInt64("uId")
+	
+	if event.UserId!=uId{
+		context.JSON(http.StatusUnauthorized,gin.H{"message":"Not authorized to update Event"})
+		return
+	}
+
 	var updatedEvent models.Event
 	err=context.ShouldBindJSON(&updatedEvent)
 	if err!=nil{
@@ -103,6 +111,13 @@ func deleteEvent(context *gin.Context){
 	if err!=nil{
 		context.JSON(http.StatusInternalServerError,gin.H{"message":"could not fetch event."})
 		return 
+	}
+
+	uId:=context.GetInt64("uId")
+	
+	if event.UserId!=uId{
+		context.JSON(http.StatusUnauthorized,gin.H{"message":"Not authorized to Delete Event"})
+		return
 	}
 
 	event.ID=eventId;
